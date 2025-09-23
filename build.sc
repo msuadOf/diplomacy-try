@@ -11,16 +11,15 @@ import mill.scalalib._
 import mill.bsp._
 
 // rocket-chip
-import $file.`rocket-chip`.dependencies.hardfloat.{common => hardfloatCommon}
-import $file.`rocket-chip`.dependencies.cde.{common => cdeCommon}
-import $file.`rocket-chip`.dependencies.diplomacy.{common => diplomacyCommon}
+import $file.`rocket-chip`.hardfloat.{common => hardfloatCommon}
+import $file.`rocket-chip`.cde.{common => cdeCommon}
 import $file.`rocket-chip`.{common => rocketChipCommon}
 
 
 val pwd = os.Path(sys.env("MILL_WORKSPACE_ROOT"))
 
 object v {
-  private val chiselVersion = "6.7.0"
+  private val chiselVersion = "6.6.0"
   val defaultScalaVersion = "2.13.14"
 
   def chiselIvy: Option[Dep] = Some(ivy"org.chipsalliance::chisel:${chiselVersion}")
@@ -44,11 +43,10 @@ object rocketchip extends RocketChip
 trait RocketChip extends rocketChipCommon.RocketChipModule with HasThisChisel {
   override def scalaVersion: T[String] = T(v.defaultScalaVersion)
   override def millSourcePath = pwd / "rocket-chip"
-  def dependencyPath = pwd / "rocket-chip" / "dependencies"
+  def dependencyPath = pwd / "rocket-chip"
   def macrosModule = macros
   def hardfloatModule = hardfloat
   def cdeModule = cde
-  def diplomacyModule = diplomacy
   def diplomacyIvy = None
   def mainargsIvy = ivy"com.lihaoyi::mainargs:0.5.4"
   def json4sJacksonIvy = ivy"org.json4s::json4s-jackson:4.0.6"
@@ -71,24 +69,12 @@ trait RocketChip extends rocketChipCommon.RocketChipModule with HasThisChisel {
     override def millSourcePath = dependencyPath / "cde" / "cde"
   }
 
-  object diplomacy extends Diplomacy
-  trait Diplomacy extends diplomacyCommon.DiplomacyModule with ScalaModule {
-    def scalaVersion: T[String] = T(v.defaultScalaVersion)
-    override def millSourcePath = dependencyPath / "diplomacy" / "diplomacy"
-
-    def chiselModule: Option[ScalaModule] = None
-    def chiselPluginJar: T[Option[PathRef]] = None
-    def chiselIvy: Option[Dep] = v.chiselIvy
-    def chiselPluginIvy: Option[Dep] = v.chiselPluginIvy
-
-    def cdeModule = cde
-    def sourcecodeIvy = ivy"com.lihaoyi::sourcecode:0.3.1"
-  }
+ 
 }
 
 // playground 代码
 object playground extends ScalaModule with ScalafmtModule { m =>
-  def chiselVersion_p = "6.7.0"
+  def chiselVersion_p = "6.6.0"
   def chiselTestVersion = "6.0.0"
 
   override def scalaVersion = "2.13.15"

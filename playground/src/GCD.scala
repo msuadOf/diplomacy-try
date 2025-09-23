@@ -6,11 +6,10 @@ import chisel3.util.Decoupled
 import org.chipsalliance.cde.config.Parameters
 
 import chisel3.experimental.SourceInfo
+import chisel3.util.random.FibonacciLFSR
 
 import org.chipsalliance.cde.config._
-import org.chipsalliance.diplomacy._
-import org.chipsalliance.diplomacy.lazymodule._
-import org.chipsalliance.diplomacy.nodes._
+import freechips.rocketchip.diplomacy._
 
 case class UpwardParam(width: Int)
 case class DownwardParam(width: Int)
@@ -72,10 +71,10 @@ class AdderDriver(width: Int, numOutputs: Int)(implicit p: Parameters) extends L
     val finalWidth = negotiatedWidths.head
  
     // generate random addend (notice the use of the negotiated width)
-    val randomAddend = (finalWidth) //?
+    val randomAddend = FibonacciLFSR.maxPeriod(finalWidth)
  
     // drive signals
-    node.out.foreach { case (addend, _) => addend := 1.U }
+    node.out.foreach { case (addend, _) => addend := randomAddend }
   }
  
   override lazy val desiredName = "AdderDriver"
